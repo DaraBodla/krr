@@ -1,0 +1,223 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.semanticweb.org/krr/restaurant-ontology#"
+     xml:base="http://www.semanticweb.org/krr/restaurant-ontology"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:resto="http://www.semanticweb.org/krr/restaurant-ontology#">
+
+    <owl:Ontology rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/manual-individuals">
+        <owl:imports rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology"/>
+        <rdfs:comment>Manually annotated individuals for reasoning demonstration - KRR Project (12 individuals)</rdfs:comment>
+    </owl:Ontology>
+
+    <!-- INDIVIDUAL 1: Family restaurant -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_FamilyDiner">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Casa Familiar Manuel</hasName>
+        <rdfs:label xml:lang="en">Casa Familiar Manuel</rdfs:label>
+        <placeID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MANUAL001</placeID>
+        <isFranchise rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isFranchise>
+        <hasAmbience rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Ambience/familiar"/>
+        <hasAlcoholService rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/AlcoholService/NoAlcoholServed"/>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Mexican"/>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cash"/>
+        <hasPriceRange rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/PriceRange/low"/>
+        <hasGeoPoint rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_FamilyDiner"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_FamilyDiner">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <hasLatitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">22.1500</hasLatitude>
+        <hasLongitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-100.9800</hasLongitude>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 2: Convenient restaurant (VISA + parking) - infers ConvenientRestaurant -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_ConvenientBistro">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bistro Conveniente</hasName>
+        <rdfs:label xml:lang="en">Bistro Conveniente</rdfs:label>
+        <placeID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MANUAL002</placeID>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#VISA"/>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cash"/>
+        <hasParking rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/ParkingOption/yes"/>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/International"/>
+        <hasGeoPoint rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_ConvenientBistro"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_ConvenientBistro">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <hasLatitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">22.1450</hasLatitude>
+        <hasLongitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-100.9700</hasLongitude>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/ParkingOption/yes">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#ParkingOption"/>
+        <rdfs:label xml:lang="en">yes</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 3: No parking restaurant - infers NoParkingRestaurant -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_StreetTacos">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tacos de la Calle</hasName>
+        <rdfs:label xml:lang="en">Tacos de la Calle</rdfs:label>
+        <placeID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MANUAL003</placeID>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cash"/>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Mexican"/>
+        <hasGeoPoint rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_StreetTacos"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_StreetTacos">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <hasLatitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">22.1550</hasLatitude>
+        <hasLongitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-100.9850</hasLongitude>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 4: Restaurant with website - infers ContactableRestaurant -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_OnlineGrill">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Grill En Linea</hasName>
+        <rdfs:label xml:lang="en">Grill En Linea</rdfs:label>
+        <placeID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MANUAL004</placeID>
+        <hasWebsite rdf:datatype="http://www.w3.org/2001/XMLSchema#anyURI">http://www.grillenlinea.mx</hasWebsite>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Steaks"/>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#VISA"/>
+        <hasGeoPoint rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_OnlineGrill"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_OnlineGrill">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <hasLatitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">22.1600</hasLatitude>
+        <hasLongitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-100.9900</hasLongitude>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 5: Consumer Juan -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Consumer/Manual_Juan">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <userID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MUSER001</userID>
+        <rdfs:label xml:lang="en">Consumer Juan (Manual)</rdfs:label>
+        <hasBirthYear rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1990</hasBirthYear>
+        <isSmoker rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isSmoker>
+        <prefersCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Mexican"/>
+        <usesPaymentMethod rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cash"/>
+        <hasBudgetLevel rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/BudgetLevel/medium"/>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 6: Consumer Maria -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Consumer/Manual_Maria">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <userID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MUSER002</userID>
+        <rdfs:label xml:lang="en">Consumer Maria (Manual)</rdfs:label>
+        <hasBirthYear rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1985</hasBirthYear>
+        <prefersCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Japanese"/>
+        <usesPaymentMethod rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#BankDebitCards"/>
+        <hasBudgetLevel rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/BudgetLevel/high"/>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 7: Rating by Juan -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Rating/Manual_Juan_FamilyDiner">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <ratedBy rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Consumer/Manual_Juan"/>
+        <ratesPlace rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_FamilyDiner"/>
+        <hasOverallRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasOverallRating>
+        <hasFoodRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasFoodRating>
+        <hasServiceRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasServiceRating>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 8: Rating by Maria -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Rating/Manual_Maria_ConvenientBistro">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <ratedBy rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Consumer/Manual_Maria"/>
+        <ratesPlace rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_ConvenientBistro"/>
+        <hasOverallRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasOverallRating>
+        <hasFoodRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</hasFoodRating>
+        <hasServiceRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasServiceRating>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 9: Late night restaurant -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_NightOwlCafe">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#LateNightRestaurant"/>
+        <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Night Owl Cafe</hasName>
+        <rdfs:label xml:lang="en">Night Owl Cafe</rdfs:label>
+        <placeID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MANUAL009</placeID>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Cafeteria"/>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cash"/>
+        <hasGeoPoint rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_NightOwlCafe"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_NightOwlCafe">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <hasLatitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">22.1480</hasLatitude>
+        <hasLongitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-100.9750</hasLongitude>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 10: Premium Sushi restaurant -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_PremiumSushi">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sakura Premium Sushi</hasName>
+        <rdfs:label xml:lang="en">Sakura Premium Sushi</rdfs:label>
+        <placeID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MANUAL010</placeID>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Japanese"/>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Sushi"/>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#VISA"/>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#AmericanExpress"/>
+        <hasParking rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/ParkingOption/valet_parking"/>
+        <hasPriceRange rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/PriceRange/high"/>
+        <hasGeoPoint rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_PremiumSushi"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_PremiumSushi">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <hasLatitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">22.1520</hasLatitude>
+        <hasLongitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-100.9880</hasLongitude>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/ParkingOption/valet_parking">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#ParkingOption"/>
+        <rdfs:label xml:lang="en">valet parking</rdfs:label>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 11: Fast food restaurant -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_QuickBite">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Quick Bite Express</hasName>
+        <rdfs:label xml:lang="en">Quick Bite Express</rdfs:label>
+        <placeID rdf:datatype="http://www.w3.org/2001/XMLSchema#string">MANUAL011</placeID>
+        <isFranchise rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isFranchise>
+        <hasCuisine rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Cuisine/Fast_Food"/>
+        <acceptsPayment rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cash"/>
+        <hasPriceRange rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/PriceRange/low"/>
+        <hasGeoPoint rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_QuickBite"/>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/GeoPoint/Manual_QuickBite">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <hasLatitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">22.1400</hasLatitude>
+        <hasLongitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-100.9650</hasLongitude>
+    </owl:NamedIndividual>
+
+    <!-- INDIVIDUAL 12: Another rating -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Rating/Manual_Maria_PremiumSushi">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <ratedBy rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Consumer/Manual_Maria"/>
+        <ratesPlace rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology/resource/Restaurant/Manual_PremiumSushi"/>
+        <hasOverallRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasOverallRating>
+        <hasFoodRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasFoodRating>
+        <hasServiceRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasServiceRating>
+    </owl:NamedIndividual>
+
+    <!-- Supporting individuals -->
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/Ambience/familiar">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Ambience"/>
+        <rdfs:label xml:lang="en">familiar</rdfs:label>
+    </owl:NamedIndividual>
+
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology/resource/AlcoholService/NoAlcoholServed">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#AlcoholService"/>
+        <rdfs:label xml:lang="en">No Alcohol Served</rdfs:label>
+    </owl:NamedIndividual>
+
+</rdf:RDF>

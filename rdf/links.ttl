@@ -1,0 +1,206 @@
+@prefix resto: <http://www.semanticweb.org/krr/restaurant-ontology#> .
+@prefix res: <http://www.semanticweb.org/krr/restaurant-ontology/resource/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
+@prefix dbr: <http://dbpedia.org/resource/> .
+
+# ================================================================
+# OWL:sameAs Links to Wikidata and DBpedia
+# Restaurant Knowledge Graph - KRR Project
+# 
+# This file contains semantic links connecting our local entities
+# to equivalent entities in Wikidata and DBpedia.
+# ================================================================
+
+# ----------------
+# Countries
+# ----------------
+
+res:Country/Mexico owl:sameAs wd:Q96 ;    # Mexico (Wikidata)
+                   owl:sameAs dbr:Mexico . # Mexico (DBpedia)
+
+# ----------------
+# States/Regions
+# ----------------
+
+res:State/Morelos owl:sameAs wd:Q80041 ;         # Morelos (Wikidata)
+                  owl:sameAs dbr:Morelos .
+
+res:State/San_Luis_Potosi owl:sameAs wd:Q80110 ; # San Luis Potosí (Wikidata)
+                          owl:sameAs dbr:San_Luis_Potosí .
+
+res:State/SLP owl:sameAs wd:Q80110 ;             # SLP abbreviation
+              owl:sameAs dbr:San_Luis_Potosí .
+
+res:State/Tamaulipas owl:sameAs wd:Q80149 ;      # Tamaulipas (Wikidata)
+                     owl:sameAs dbr:Tamaulipas .
+
+res:State/tamaulipas owl:sameAs wd:Q80149 .      # lowercase variant
+
+res:State/slp owl:sameAs wd:Q80110 .             # lowercase SLP
+
+# ----------------
+# Cities
+# ----------------
+
+res:City/Cuernavaca owl:sameAs wd:Q187866 ;      # Cuernavaca (Wikidata)
+                    owl:sameAs dbr:Cuernavaca .
+
+res:City/San_Luis_Potosi owl:sameAs wd:Q171867 ; # San Luis Potosí city (Wikidata)
+                         owl:sameAs dbr:San_Luis_Potosí_(city) .
+
+res:City/Jiutepec owl:sameAs wd:Q926655 ;        # Jiutepec (Wikidata)
+                  owl:sameAs dbr:Jiutepec .
+
+res:City/victoria owl:sameAs wd:Q640655 ;        # Ciudad Victoria (Wikidata)
+                  owl:sameAs dbr:Ciudad_Victoria .
+
+res:City/Cd_Victoria owl:sameAs wd:Q640655 .     # Abbreviated form
+
+res:City/Soledad owl:sameAs wd:Q846896 .         # Soledad de Graciano Sánchez
+
+# ----------------
+# Cuisines
+# ----------------
+
+res:Cuisine/Mexican owl:sameAs wd:Q207858 ;      # Mexican cuisine (Wikidata)
+                    owl:sameAs dbr:Mexican_cuisine .
+
+res:Cuisine/American owl:sameAs wd:Q642495 ;     # American cuisine
+                     owl:sameAs dbr:American_cuisine .
+
+res:Cuisine/Italian owl:sameAs wd:Q626990 ;      # Italian cuisine
+                    owl:sameAs dbr:Italian_cuisine .
+
+res:Cuisine/Japanese owl:sameAs wd:Q638071 ;     # Japanese cuisine
+                     owl:sameAs dbr:Japanese_cuisine .
+
+res:Cuisine/Chinese owl:sameAs wd:Q193155 ;      # Chinese cuisine
+                    owl:sameAs dbr:Chinese_cuisine .
+
+res:Cuisine/French owl:sameAs wd:Q6661 ;         # French cuisine
+                   owl:sameAs dbr:French_cuisine .
+
+res:Cuisine/Spanish owl:sameAs wd:Q1132127 ;     # Spanish cuisine
+                    owl:sameAs dbr:Spanish_cuisine .
+
+res:Cuisine/International owl:sameAs wd:Q2095624 . # International cuisine
+
+res:Cuisine/Seafood owl:sameAs wd:Q192935 ;      # Seafood
+                    owl:sameAs dbr:Seafood .
+
+res:Cuisine/Sushi owl:sameAs wd:Q46383 ;         # Sushi
+                  owl:sameAs dbr:Sushi .
+
+res:Cuisine/Pizzeria owl:sameAs wd:Q177 ;        # Pizza
+                     owl:sameAs dbr:Pizza .
+
+res:Cuisine/Burgers owl:sameAs wd:Q6663 ;        # Hamburger
+                    owl:sameAs dbr:Hamburger .
+
+res:Cuisine/Fast_Food owl:sameAs wd:Q1064441 ;   # Fast food
+                      owl:sameAs dbr:Fast_food .
+
+res:Cuisine/Vegetarian owl:sameAs wd:Q192880 ;   # Vegetarian cuisine
+                       owl:sameAs dbr:Vegetarian_cuisine .
+
+res:Cuisine/Bar owl:sameAs wd:Q187234 ;          # Bar (establishment)
+                owl:sameAs dbr:Bar_(establishment) .
+
+res:Cuisine/Cafeteria owl:sameAs wd:Q131569 ;    # Cafeteria
+                      owl:sameAs dbr:Cafeteria .
+
+res:Cuisine/German owl:sameAs wd:Q637328 ;       # German cuisine
+                   owl:sameAs dbr:German_cuisine .
+
+res:Cuisine/Greek owl:sameAs wd:Q729635 ;        # Greek cuisine
+                  owl:sameAs dbr:Greek_cuisine .
+
+res:Cuisine/Mediterranean owl:sameAs wd:Q62589 ; # Mediterranean cuisine
+                          owl:sameAs dbr:Mediterranean_cuisine .
+
+res:Cuisine/Thai owl:sameAs wd:Q677566 ;         # Thai cuisine
+                 owl:sameAs dbr:Thai_cuisine .
+
+res:Cuisine/Vietnamese owl:sameAs wd:Q768686 ;   # Vietnamese cuisine
+                       owl:sameAs dbr:Vietnamese_cuisine .
+
+res:Cuisine/Korean owl:sameAs wd:Q647543 ;       # Korean cuisine
+                   owl:sameAs dbr:Korean_cuisine .
+
+res:Cuisine/Latin_American owl:sameAs wd:Q373453 . # Latin American cuisine
+
+res:Cuisine/Caribbean owl:sameAs wd:Q1050297 .   # Caribbean cuisine
+
+res:Cuisine/Brazilian owl:sameAs wd:Q1047816 ;   # Brazilian cuisine
+                      owl:sameAs dbr:Brazilian_cuisine .
+
+res:Cuisine/Barbecue owl:sameAs wd:Q461 ;        # Barbecue
+                     owl:sameAs dbr:Barbecue .
+
+res:Cuisine/Steaks owl:sameAs wd:Q168751 ;       # Steak
+                   owl:sameAs dbr:Steak .
+
+res:Cuisine/Bakery owl:sameAs wd:Q274393 ;       # Bakery
+                   owl:sameAs dbr:Bakery .
+
+res:Cuisine/DutchBelgian owl:sameAs wd:Q170425 . # Belgian cuisine
+
+res:Cuisine/Ethiopian owl:sameAs wd:Q1145847 ;   # Ethiopian cuisine
+                      owl:sameAs dbr:Ethiopian_cuisine .
+
+res:Cuisine/Turkish owl:sameAs wd:Q654493 ;      # Turkish cuisine
+                    owl:sameAs dbr:Turkish_cuisine .
+
+res:Cuisine/Armenian owl:sameAs wd:Q1140339 ;    # Armenian cuisine
+                     owl:sameAs dbr:Armenian_cuisine .
+
+res:Cuisine/Afghan owl:sameAs wd:Q753197 ;       # Afghan cuisine
+                   owl:sameAs dbr:Afghan_cuisine .
+
+res:Cuisine/African owl:sameAs wd:Q193506 .      # African cuisine
+
+res:Cuisine/Polish owl:sameAs wd:Q756961 ;       # Polish cuisine
+                   owl:sameAs dbr:Polish_cuisine .
+
+res:Cuisine/Persian owl:sameAs wd:Q938587 ;      # Persian cuisine
+                    owl:sameAs dbr:Iranian_cuisine .
+
+# ----------------
+# Restaurant Chains (Known franchises)
+# ----------------
+
+# McDonalds locations in dataset
+res:Restaurant/132583 owl:sameAs wd:Q38076 ;     # McDonald's
+                      owl:sameAs dbr:McDonald's .
+
+res:Restaurant/135086 owl:sameAs wd:Q38076 .     # McDonalds Parque Tangamanga
+
+# KFC
+res:Restaurant/132851 owl:sameAs wd:Q524757 ;    # KFC
+                      owl:sameAs dbr:KFC .
+
+# Sushi Itto
+res:Restaurant/135072 owl:sameAs wd:Q7650037 .   # Sushi Itto (Mexican chain)
+
+# Sanborns
+res:Restaurant/134996 owl:sameAs wd:Q1392574 ;   # Sanborns
+                      owl:sameAs dbr:Sanborns .
+
+# Carlos'n Charlie's
+res:Restaurant/134983 owl:sameAs wd:Q5039744 .   # Carlos'n Charlie's
+
+# Gorditas Doña Tota
+res:Restaurant/132584 owl:sameAs wd:Q5588668 .   # Gorditas Doña Tota
+
+# ================================================================
+# Link Statistics:
+# - Countries: 1 (Mexico)
+# - States: 4 (Morelos, San Luis Potosi, Tamaulipas + variants)
+# - Cities: 6 (Cuernavaca, San Luis Potosi, Jiutepec, Victoria, Soledad)
+# - Cuisines: 35
+# - Restaurant Chains: 6
+# 
+# Total unique owl:sameAs links: ~52
+# ================================================================

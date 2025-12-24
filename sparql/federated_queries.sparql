@@ -1,0 +1,194 @@
+# Federated SPARQL Queries - Wikidata Integration
+# Restaurant Knowledge Graph - KRR Project
+#
+# These queries use SERVICE to federate with Wikidata endpoint
+# Wikidata SPARQL endpoint: https://query.wikidata.org/sparql
+
+PREFIX resto: <http://www.semanticweb.org/krr/restaurant-ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
+
+# ============================================================
+# FQ1: Get Wikidata information for Mexican states
+# Enriches our State entities with Wikidata descriptions and population
+# ============================================================
+
+SELECT ?state ?stateName ?wikidataEntity ?wikidataLabel ?population ?areaKm2
+WHERE {
+    # Local data
+    ?state a resto:State ;
+           rdfs:label ?stateName .
+    ?state owl:sameAs ?wikidataEntity .
+    
+    # Federated query to Wikidata
+    SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataEntity rdfs:label ?wikidataLabel .
+        OPTIONAL { ?wikidataEntity wdt:P1082 ?population . }  # population
+        OPTIONAL { ?wikidataEntity wdt:P2046 ?areaKm2 . }     # area
+        FILTER(LANG(?wikidataLabel) = "en")
+    }
+}
+
+# ============================================================
+# FQ2: Get Wikidata information for cities with coordinates
+# Enriches City entities with official coordinates and Wikipedia links
+# ============================================================
+
+SELECT ?city ?cityName ?wikidataEntity ?wikidataLabel ?wikiCoordLat ?wikiCoordLon ?wikipediaLink
+WHERE {
+    ?city a resto:City ;
+          rdfs:label ?cityName .
+    ?city owl:sameAs ?wikidataEntity .
+    
+    SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataEntity rdfs:label ?wikidataLabel .
+        OPTIONAL { 
+            ?wikidataEntity wdt:P625 ?coord .
+            BIND(geof:latitude(?coord) AS ?wikiCoordLat)
+            BIND(geof:longitude(?coord) AS ?wikiCoordLon)
+        }
+        OPTIONAL {
+            ?wikipediaLink schema:about ?wikidataEntity ;
+                          schema:isPartOf <https://en.wikipedia.org/> .
+        }
+        FILTER(LANG(?wikidataLabel) = "en")
+    }
+}
+
+# ============================================================
+# FQ3: Get Wikidata information for cuisine types
+# Enriches Cuisine entities with descriptions and related concepts
+# ============================================================
+
+SELECT ?cuisine ?cuisineName ?wikidataEntity ?wikidataLabel ?description
+WHERE {
+    ?cuisine a resto:Cuisine ;
+             rdfs:label ?cuisineName .
+    ?cuisine owl:sameAs ?wikidataEntity .
+    
+    SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataEntity rdfs:label ?wikidataLabel ;
+                       schema:description ?description .
+        FILTER(LANG(?wikidataLabel) = "en")
+        FILTER(LANG(?description) = "en")
+    }
+}
+
+# ============================================================
+# FQ4: Count restaurants per city with city population from Wikidata
+# Combines local restaurant counts with Wikidata population data
+# ============================================================
+
+SELECT ?cityName ?numRestaurants ?wikidataEntity ?population 
+       (?numRestaurants / ?population * 100000 AS ?restaurantsPerCapita)
+WHERE {
+    {
+        SELECT ?city ?cityName (COUNT(DISTINCT ?restaurant) AS ?numRestaurants)
+        WHERE {
+            ?restaurant a resto:RestaurantPlace ;
+                        resto:locatedInCity ?city .
+            ?city rdfs:label ?cityName .
+        }
+        GROUP BY ?city ?cityName
+    }
+    
+    ?city owl:sameAs ?wikidataEntity .
+    
+    SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataEntity wdt:P1082 ?population .
+    }
+}
+ORDER BY DESC(?restaurantsPerCapita)
+
+# ============================================================
+# FQ5: Get country information from Wikidata
+# Enriches Country entity (Mexico) with additional data
+# ============================================================
+
+SELECT ?country ?countryName ?wikidataEntity ?wikidataLabel ?capital ?currency ?languages
+WHERE {
+    ?country a resto:Country ;
+             rdfs:label ?countryName .
+    ?country owl:sameAs ?wikidataEntity .
+    
+    SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataEntity rdfs:label ?wikidataLabel .
+        
+        OPTIONAL {
+            ?wikidataEntity wdt:P36 ?capitalEntity .
+            ?capitalEntity rdfs:label ?capital .
+            FILTER(LANG(?capital) = "en")
+        }
+        
+        OPTIONAL {
+            ?wikidataEntity wdt:P38 ?currencyEntity .
+            ?currencyEntity rdfs:label ?currency .
+            FILTER(LANG(?currency) = "en")
+        }
+        
+        OPTIONAL {
+            ?wikidataEntity wdt:P37 ?langEntity .
+            ?langEntity rdfs:label ?languages .
+            FILTER(LANG(?languages) = "en")
+        }
+        
+        FILTER(LANG(?wikidataLabel) = "en")
+    }
+}
+
+# ============================================================
+# FQ6: Find related cuisine types from Wikidata
+# Get related/similar cuisines for a cuisine in our KG
+# ============================================================
+
+SELECT ?localCuisine ?cuisineName ?relatedCuisine ?relatedLabel
+WHERE {
+    ?localCuisine a resto:Cuisine ;
+                  rdfs:label ?cuisineName ;
+                  owl:sameAs ?wikidataEntity .
+    
+    FILTER(?cuisineName = "Mexican"@en)
+    
+    SERVICE <https://query.wikidata.org/sparql> {
+        {
+            ?wikidataEntity wdt:P527 ?relatedCuisine .  # has part
+        } UNION {
+            ?relatedCuisine wdt:P279 ?wikidataEntity .  # subclass of
+        }
+        ?relatedCuisine rdfs:label ?relatedLabel .
+        FILTER(LANG(?relatedLabel) = "en")
+    }
+}
+LIMIT 20
+
+# ============================================================
+# FQ7: Get timezone information for restaurant locations
+# ============================================================
+
+SELECT DISTINCT ?city ?cityName ?timezone ?timezoneLabel
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:locatedInCity ?city .
+    ?city rdfs:label ?cityName ;
+          owl:sameAs ?wikidataEntity .
+    
+    SERVICE <https://query.wikidata.org/sparql> {
+        ?wikidataEntity wdt:P421 ?timezone .
+        ?timezone rdfs:label ?timezoneLabel .
+        FILTER(LANG(?timezoneLabel) = "en")
+    }
+}
+
+# ============================================================
+# NOTE: To run these queries, you need to:
+# 1. First create the links.ttl file with owl:sameAs links
+# 2. Load both dataset.ttl and links.ttl into GraphDB
+# 3. Enable federation in GraphDB settings
+# 
+# Alternative: Run the SERVICE clauses directly on Wikidata
+# and manually join with local results
+# ============================================================

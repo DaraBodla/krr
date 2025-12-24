@@ -1,0 +1,781 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.semanticweb.org/krr/restaurant-ontology#"
+     xml:base="http://www.semanticweb.org/krr/restaurant-ontology"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+     xmlns:schema="http://schema.org/"
+     xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:resto="http://www.semanticweb.org/krr/restaurant-ontology#">
+    
+    <owl:Ontology rdf:about="http://www.semanticweb.org/krr/restaurant-ontology">
+        <dc:title>Restaurant Recommendation Knowledge Graph Ontology</dc:title>
+        <dc:description>An ontology for restaurant recommendation systems, modeling restaurants, consumers, ratings, cuisines, and related concepts. Based on the UCI Restaurant Data with Consumer Ratings dataset.</dc:description>
+        <dc:creator>KRR Project Team - GIKI</dc:creator>
+        <owl:versionInfo>1.0</owl:versionInfo>
+        <owl:imports rdf:resource="http://www.w3.org/2004/02/skos/core"/>
+    </owl:Ontology>
+    
+    <!-- 
+    ========================================
+    ANNOTATION PROPERTIES
+    ======================================== 
+    -->
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/title"/>
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/description"/>
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/creator"/>
+    
+    <!-- 
+    ========================================
+    CLASSES (20+ required, we have 28)
+    ======================================== 
+    -->
+    
+    <!-- Core Domain Classes -->
+    
+    <!-- 1. RestaurantPlace - Main restaurant class, subclass of schema:Restaurant -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace">
+        <rdfs:subClassOf rdf:resource="http://schema.org/Restaurant"/>
+        <rdfs:subClassOf rdf:resource="http://schema.org/Place"/>
+        <rdfs:label xml:lang="en">Restaurant Place</rdfs:label>
+        <rdfs:comment xml:lang="en">A restaurant establishment that serves food and beverages</rdfs:comment>
+        <!-- Cardinality restriction: exactly 1 GeoPoint -->
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#hasGeoPoint"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+    
+    <!-- 2. Consumer - User/customer class -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Consumer">
+        <rdfs:subClassOf rdf:resource="http://schema.org/Person"/>
+        <rdfs:label xml:lang="en">Consumer</rdfs:label>
+        <rdfs:comment xml:lang="en">A person who rates and visits restaurants</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 3. RatingEvent - Links consumer to restaurant with rating values -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent">
+        <rdfs:label xml:lang="en">Rating Event</rdfs:label>
+        <rdfs:comment xml:lang="en">A rating event where a consumer rates a restaurant</rdfs:comment>
+        <!-- Cardinality: exactly 1 consumer and 1 restaurant per rating -->
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#ratedBy"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#ratesPlace"/>
+                <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+                <owl:onClass rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+    
+    <!-- 4. Cuisine - Type of food served -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Cuisine">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Cuisine</rdfs:label>
+        <rdfs:comment xml:lang="en">A type of cuisine or food category</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 5. PaymentMethod - ENUMERATION CLASS (required) -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Payment Method</rdfs:label>
+        <rdfs:comment xml:lang="en">A method of payment accepted by restaurants or used by consumers</rdfs:comment>
+        <!-- Enumeration of individuals -->
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:oneOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Cash"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#VISA"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#MasterCardEurocard"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#AmericanExpress"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#BankDebitCards"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Discover"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#DinersClub"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#CarteBlanche"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Checks"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#GiftCertificates"/>
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#JapanCreditBureau"/>
+                </owl:oneOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+    
+    <!-- 6. ParkingOption -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#ParkingOption">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Parking Option</rdfs:label>
+        <rdfs:comment xml:lang="en">Type of parking available at a restaurant</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 7. OpeningHours -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#OpeningHours">
+        <rdfs:subClassOf rdf:resource="http://schema.org/OpeningHoursSpecification"/>
+        <rdfs:label xml:lang="en">Opening Hours</rdfs:label>
+        <rdfs:comment xml:lang="en">Operating hours for a restaurant on specific days</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 8. GeoPoint - Geographic location -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2003/01/geo/wgs84_pos#Point"/>
+        <rdfs:label xml:lang="en">Geographic Point</rdfs:label>
+        <rdfs:comment xml:lang="en">A geographic location with latitude and longitude</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 9. City/Locality -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#City">
+        <rdfs:subClassOf rdf:resource="http://schema.org/City"/>
+        <rdfs:label xml:lang="en">City</rdfs:label>
+        <rdfs:comment xml:lang="en">A city or locality where restaurants are located</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 10. State -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#State">
+        <rdfs:subClassOf rdf:resource="http://schema.org/State"/>
+        <rdfs:label xml:lang="en">State</rdfs:label>
+        <rdfs:comment xml:lang="en">A state or administrative region</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 11. Country -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Country">
+        <rdfs:subClassOf rdf:resource="http://schema.org/Country"/>
+        <rdfs:label xml:lang="en">Country</rdfs:label>
+        <rdfs:comment xml:lang="en">A country where restaurants are located</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 12. BudgetLevel -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#BudgetLevel">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Budget Level</rdfs:label>
+        <rdfs:comment xml:lang="en">Budget level preference (low, medium, high)</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 13. DressCode -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#DressCode">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Dress Code</rdfs:label>
+        <rdfs:comment xml:lang="en">Dress code requirements (informal, casual, formal, elegant)</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 14. SmokingPolicy -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#SmokingPolicy">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Smoking Policy</rdfs:label>
+        <rdfs:comment xml:lang="en">Smoking area policy at restaurants</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 15. AlcoholService -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#AlcoholService">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Alcohol Service</rdfs:label>
+        <rdfs:comment xml:lang="en">Type of alcohol service (No_Alcohol_Served, Wine-Beer, Full_Bar)</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 16. Accessibility -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Accessibility">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Accessibility</rdfs:label>
+        <rdfs:comment xml:lang="en">Accessibility level of the restaurant</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 17. PriceRange -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#PriceRange">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Price Range</rdfs:label>
+        <rdfs:comment xml:lang="en">Price range category (low, medium, high)</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 18. Ambience -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Ambience">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Ambience</rdfs:label>
+        <rdfs:comment xml:lang="en">Ambience type (familiar, quiet)</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 19. UserProfile -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#UserProfile">
+        <rdfs:label xml:lang="en">User Profile</rdfs:label>
+        <rdfs:comment xml:lang="en">Profile information associated with a consumer</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 20. DrinkLevel -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#DrinkLevel">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Drink Level</rdfs:label>
+        <rdfs:comment xml:lang="en">Consumer drinking habit level</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 21. TransportMode -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#TransportMode">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Transport Mode</rdfs:label>
+        <rdfs:comment xml:lang="en">Mode of transportation used by consumer</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 22. MaritalStatus -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#MaritalStatus">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Marital Status</rdfs:label>
+        <rdfs:comment xml:lang="en">Consumer's marital status</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 23. Personality -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Personality">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Personality</rdfs:label>
+        <rdfs:comment xml:lang="en">Consumer personality type</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 24. Interest -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Interest">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Interest</rdfs:label>
+        <rdfs:comment xml:lang="en">Consumer interest category</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 25. Activity -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Activity">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Activity</rdfs:label>
+        <rdfs:comment xml:lang="en">Consumer's professional activity</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 26. OtherServices -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#OtherServices">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2004/02/skos/core#Concept"/>
+        <rdfs:label xml:lang="en">Other Services</rdfs:label>
+        <rdfs:comment xml:lang="en">Additional services offered by restaurant (internet, variety)</rdfs:comment>
+    </owl:Class>
+    
+    <!-- 
+    ========================================
+    DEFINED CLASSES (Union, Intersection, Complement)
+    ======================================== 
+    -->
+    
+    <!-- 27. ConvenientRestaurant - INTERSECTION CLASS (required) -->
+    <!-- A restaurant that accepts credit cards AND has parking -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#ConvenientRestaurant">
+        <rdfs:label xml:lang="en">Convenient Restaurant</rdfs:label>
+        <rdfs:comment xml:lang="en">A restaurant that accepts credit cards and has parking available</rdfs:comment>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#acceptsPayment"/>
+                        <owl:someValuesFrom rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#VISA"/>
+                    </owl:Restriction>
+                    <owl:Restriction>
+                        <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#hasParking"/>
+                        <owl:someValuesFrom rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#ParkingOption"/>
+                    </owl:Restriction>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+    
+    <!-- 28. ContactableRestaurant - UNION CLASS (required) -->
+    <!-- A restaurant that has a website OR has a phone number (URL in dataset) -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#ContactableRestaurant">
+        <rdfs:label xml:lang="en">Contactable Restaurant</rdfs:label>
+        <rdfs:comment xml:lang="en">A restaurant that can be contacted via website or has additional contact info</rdfs:comment>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <owl:Class>
+                        <owl:intersectionOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+                            <owl:Restriction>
+                                <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#hasWebsite"/>
+                                <owl:someValuesFrom rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+                            </owl:Restriction>
+                        </owl:intersectionOf>
+                    </owl:Class>
+                    <owl:Class>
+                        <owl:intersectionOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+                            <owl:Restriction>
+                                <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#hasOtherServices"/>
+                                <owl:someValuesFrom rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#OtherServices"/>
+                            </owl:Restriction>
+                        </owl:intersectionOf>
+                    </owl:Class>
+                </owl:unionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+    
+    <!-- 29. NoParkingRestaurant - COMPLEMENT CLASS (required) -->
+    <!-- A restaurant that does NOT have parking -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#NoParkingRestaurant">
+        <rdfs:label xml:lang="en">No Parking Restaurant</rdfs:label>
+        <rdfs:comment xml:lang="en">A restaurant without any parking facilities</rdfs:comment>
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:intersectionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+                    <owl:Class>
+                        <owl:complementOf>
+                            <owl:Restriction>
+                                <owl:onProperty rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#hasParking"/>
+                                <owl:someValuesFrom rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#ParkingOption"/>
+                            </owl:Restriction>
+                        </owl:complementOf>
+                    </owl:Class>
+                </owl:intersectionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+    </owl:Class>
+    
+    <!-- 30. HighRatedRestaurant - Defined class for reasoning -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#HighRatedRestaurant">
+        <rdfs:label xml:lang="en">High Rated Restaurant</rdfs:label>
+        <rdfs:comment xml:lang="en">A restaurant with high average ratings (defined by reasoning)</rdfs:comment>
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+    </owl:Class>
+    
+    <!-- 31. FamilyFriendlyRestaurant - Intersection for family ambience and no alcohol -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#FamilyFriendlyRestaurant">
+        <rdfs:label xml:lang="en">Family Friendly Restaurant</rdfs:label>
+        <rdfs:comment xml:lang="en">A restaurant suitable for families</rdfs:comment>
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+    </owl:Class>
+    
+    <!-- 32. LateNightRestaurant -->
+    <owl:Class rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#LateNightRestaurant">
+        <rdfs:label xml:lang="en">Late Night Restaurant</rdfs:label>
+        <rdfs:comment xml:lang="en">A restaurant open late at night</rdfs:comment>
+        <rdfs:subClassOf rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+    </owl:Class>
+    
+    <!-- 
+    ========================================
+    OBJECT PROPERTIES (7+ required)
+    ======================================== 
+    -->
+    
+    <!-- 1. ratesPlace - Rating links to restaurant -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#ratesPlace">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:label xml:lang="en">rates place</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a rating event to the restaurant being rated</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 2. ratedBy - Rating links to consumer -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#ratedBy">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:label xml:lang="en">rated by</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a rating event to the consumer who made it</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 3. hasCuisine - Restaurant serves cuisine type -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasCuisine">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cuisine"/>
+        <rdfs:label xml:lang="en">has cuisine</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a restaurant to cuisine types it serves</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 4. acceptsPayment - Restaurant accepts payment method -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#acceptsPayment">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">accepts payment</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a restaurant to payment methods it accepts</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 5. hasParking - Restaurant has parking option -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasParking">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#ParkingOption"/>
+        <rdfs:label xml:lang="en">has parking</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a restaurant to its parking options</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 6. hasOpeningHours - Restaurant operating hours -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasOpeningHours">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#OpeningHours"/>
+        <rdfs:label xml:lang="en">has opening hours</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a restaurant to its opening hours</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 7. hasGeoPoint - FUNCTIONAL OBJECT PROPERTY (required) -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasGeoPoint">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <rdfs:label xml:lang="en">has geographic point</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a restaurant to its geographic location (functional: exactly one location)</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 8. hasUserProfile - Consumer profile link -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasUserProfile">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#UserProfile"/>
+        <rdfs:label xml:lang="en">has user profile</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 9. prefersCuisine - Consumer prefers cuisine -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#prefersCuisine">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Cuisine"/>
+        <rdfs:label xml:lang="en">prefers cuisine</rdfs:label>
+        <rdfs:comment xml:lang="en">Links a consumer to preferred cuisine types</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 10. usesPaymentMethod - Consumer uses payment -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#usesPaymentMethod">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">uses payment method</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 11. locatedInCity -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#locatedInCity">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#City"/>
+        <rdfs:label xml:lang="en">located in city</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 12. locatedInState -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#locatedInState">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#State"/>
+        <rdfs:label xml:lang="en">located in state</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 13. locatedInCountry -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#locatedInCountry">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Country"/>
+        <rdfs:label xml:lang="en">located in country</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 14. hasPriceRange -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasPriceRange">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PriceRange"/>
+        <rdfs:label xml:lang="en">has price range</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 15. hasDressCode -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasDressCode">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#DressCode"/>
+        <rdfs:label xml:lang="en">has dress code</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 16. hasSmokingPolicy -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasSmokingPolicy">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#SmokingPolicy"/>
+        <rdfs:label xml:lang="en">has smoking policy</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 17. hasAlcoholService -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasAlcoholService">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#AlcoholService"/>
+        <rdfs:label xml:lang="en">has alcohol service</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 18. hasAccessibility -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasAccessibility">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Accessibility"/>
+        <rdfs:label xml:lang="en">has accessibility</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 19. hasAmbience -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasAmbience">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Ambience"/>
+        <rdfs:label xml:lang="en">has ambience</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 20. hasOtherServices -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasOtherServices">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#OtherServices"/>
+        <rdfs:label xml:lang="en">has other services</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 21. hasBudgetLevel - Consumer budget -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasBudgetLevel">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#BudgetLevel"/>
+        <rdfs:label xml:lang="en">has budget level</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 22. hasDrinkLevel -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasDrinkLevel">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#DrinkLevel"/>
+        <rdfs:label xml:lang="en">has drink level</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 23. hasTransportMode -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasTransportMode">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#TransportMode"/>
+        <rdfs:label xml:lang="en">has transport mode</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 24. hasPlaceId - INVERSE FUNCTIONAL (required) -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasPlaceIdentifier">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:label xml:lang="en">has place identifier</rdfs:label>
+        <rdfs:comment xml:lang="en">Unique identifier for a restaurant place (inverse functional: uniquely identifies)</rdfs:comment>
+    </owl:ObjectProperty>
+    
+    <!-- 25. cityInState -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#cityInState">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#City"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#State"/>
+        <rdfs:label xml:lang="en">city in state</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 26. stateInCountry -->
+    <owl:ObjectProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#stateInCountry">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#State"/>
+        <rdfs:range rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Country"/>
+        <rdfs:label xml:lang="en">state in country</rdfs:label>
+    </owl:ObjectProperty>
+    
+    <!-- 
+    ========================================
+    DATATYPE PROPERTIES (7+ required)
+    ======================================== 
+    -->
+    
+    <!-- 1. hasName -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasName">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">has name</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 2. hasLatitude - using geo vocabulary -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasLatitude">
+        <rdfs:subPropertyOf rdf:resource="http://www.w3.org/2003/01/geo/wgs84_pos#lat"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:label xml:lang="en">has latitude</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 3. hasLongitude -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasLongitude">
+        <rdfs:subPropertyOf rdf:resource="http://www.w3.org/2003/01/geo/wgs84_pos#long"/>
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#GeoPoint"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:label xml:lang="en">has longitude</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 4. hasOverallRating -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasOverallRating">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="en">has overall rating</rdfs:label>
+        <rdfs:comment xml:lang="en">Overall rating value (0, 1, or 2)</rdfs:comment>
+    </owl:DatatypeProperty>
+    
+    <!-- 5. hasFoodRating -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasFoodRating">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="en">has food rating</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 6. hasServiceRating -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasServiceRating">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RatingEvent"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="en">has service rating</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 7. hasAddress -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasAddress">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">has address</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 8. hasWebsite -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasWebsite">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#anyURI"/>
+        <rdfs:label xml:lang="en">has website</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 9. hasZipCode -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasZipCode">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">has zip code</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 10. isFranchise -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#isFranchise">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:label xml:lang="en">is franchise</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 11. hasArea -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasArea">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">has area</rdfs:label>
+        <rdfs:comment xml:lang="en">Area type (open or closed)</rdfs:comment>
+    </owl:DatatypeProperty>
+    
+    <!-- Consumer datatype properties -->
+    
+    <!-- 12. hasBirthYear -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasBirthYear">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+        <rdfs:label xml:lang="en">has birth year</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 13. hasWeight -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasWeight">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:label xml:lang="en">has weight</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 14. hasHeight -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#hasHeight">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+        <rdfs:label xml:lang="en">has height</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 15. isSmoker -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#isSmoker">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:label xml:lang="en">is smoker</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- Opening hours properties -->
+    
+    <!-- 16. opensAt -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#opensAt">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#OpeningHours"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">opens at</rdfs:label>
+        <rdfs:comment xml:lang="en">Opening time in HH:MM:SS format</rdfs:comment>
+    </owl:DatatypeProperty>
+    
+    <!-- 17. closesAt -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#closesAt">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#OpeningHours"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">closes at</rdfs:label>
+        <rdfs:comment xml:lang="en">Closing time in HH:MM:SS format</rdfs:comment>
+    </owl:DatatypeProperty>
+    
+    <!-- 18. onDays -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#onDays">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#OpeningHours"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">on days</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 19. placeID - String identifier -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#placeID">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#RestaurantPlace"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">place ID</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 20. userID - String identifier for consumers -->
+    <owl:DatatypeProperty rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#userID">
+        <rdfs:domain rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#Consumer"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">user ID</rdfs:label>
+    </owl:DatatypeProperty>
+    
+    <!-- 
+    ========================================
+    NAMED INDIVIDUALS (Payment Methods Enumeration)
+    ======================================== 
+    -->
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Cash">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Cash</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#VISA">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">VISA</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#MasterCardEurocard">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">MasterCard-Eurocard</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#AmericanExpress">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">American Express</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#BankDebitCards">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Bank Debit Cards</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Discover">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Discover</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#DinersClub">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Diners Club</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#CarteBlanche">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Carte Blanche</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#Checks">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Checks</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#GiftCertificates">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Gift Certificates</rdfs:label>
+    </owl:NamedIndividual>
+    
+    <owl:NamedIndividual rdf:about="http://www.semanticweb.org/krr/restaurant-ontology#JapanCreditBureau">
+        <rdf:type rdf:resource="http://www.semanticweb.org/krr/restaurant-ontology#PaymentMethod"/>
+        <rdfs:label xml:lang="en">Japan Credit Bureau</rdfs:label>
+    </owl:NamedIndividual>
+
+</rdf:RDF>

@@ -1,0 +1,286 @@
+# Competency Questions - SPARQL Queries
+# Restaurant Knowledge Graph - KRR Project
+
+PREFIX resto: <http://www.semanticweb.org/krr/restaurant-ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX geo: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+
+# ============================================================
+# CQ1: Which restaurants have the highest average overall rating?
+# ============================================================
+# Returns top 10 restaurants by average rating
+
+SELECT ?restaurant ?name (AVG(?rating) AS ?avgRating) (COUNT(?ratingEvent) AS ?numRatings)
+WHERE {
+    ?ratingEvent a resto:RatingEvent ;
+                 resto:ratesPlace ?restaurant ;
+                 resto:hasOverallRating ?rating .
+    ?restaurant resto:hasName ?name .
+}
+GROUP BY ?restaurant ?name
+HAVING (COUNT(?ratingEvent) >= 3)
+ORDER BY DESC(?avgRating)
+LIMIT 10
+
+# ============================================================
+# CQ2: Which restaurants are preferred by users with low budget?
+# ============================================================
+# Find restaurants rated highly (>=2) by consumers with low budget
+
+SELECT DISTINCT ?restaurant ?name (AVG(?rating) AS ?avgRating)
+WHERE {
+    ?consumer a resto:Consumer ;
+              resto:hasBudgetLevel ?budget .
+    ?budget rdfs:label "low"@en .
+    
+    ?ratingEvent a resto:RatingEvent ;
+                 resto:ratedBy ?consumer ;
+                 resto:ratesPlace ?restaurant ;
+                 resto:hasOverallRating ?rating .
+    
+    ?restaurant resto:hasName ?name .
+    
+    FILTER(?rating >= 2)
+}
+GROUP BY ?restaurant ?name
+ORDER BY DESC(?avgRating)
+LIMIT 10
+
+# ============================================================
+# CQ3: Which cuisines receive the highest service rating?
+# ============================================================
+
+SELECT ?cuisineName (AVG(?serviceRating) AS ?avgServiceRating) (COUNT(?rating) AS ?numRatings)
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasCuisine ?cuisine .
+    ?cuisine rdfs:label ?cuisineName .
+    
+    ?rating a resto:RatingEvent ;
+            resto:ratesPlace ?restaurant ;
+            resto:hasServiceRating ?serviceRating .
+}
+GROUP BY ?cuisineName
+HAVING (COUNT(?rating) >= 5)
+ORDER BY DESC(?avgServiceRating)
+LIMIT 15
+
+# ============================================================
+# CQ4: Which restaurants accept VISA and have parking?
+# ============================================================
+
+SELECT ?restaurant ?name ?parkingType
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasName ?name ;
+                resto:acceptsPayment resto:VISA ;
+                resto:hasParking ?parking .
+    ?parking rdfs:label ?parkingType .
+}
+ORDER BY ?name
+
+# ============================================================
+# CQ5: Which restaurants are open late (past 22:00) and rated highly for food?
+# ============================================================
+
+SELECT DISTINCT ?restaurant ?name ?closingTime (AVG(?foodRating) AS ?avgFoodRating)
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasName ?name ;
+                resto:hasOpeningHours ?hours .
+    ?hours resto:closesAt ?closingTime .
+    
+    ?rating a resto:RatingEvent ;
+            resto:ratesPlace ?restaurant ;
+            resto:hasFoodRating ?foodRating .
+    
+    # Filter for late closing (after 22:00)
+    FILTER(CONTAINS(?closingTime, "23") || CONTAINS(?closingTime, "00") || CONTAINS(?closingTime, "01"))
+}
+GROUP BY ?restaurant ?name ?closingTime
+HAVING (AVG(?foodRating) >= 1.5)
+ORDER BY DESC(?avgFoodRating)
+
+# ============================================================
+# CQ6: Which users rate Mexican cuisine restaurants highest?
+# ============================================================
+
+SELECT ?userID (AVG(?rating) AS ?avgRating) (COUNT(?ratingEvent) AS ?numRatings)
+WHERE {
+    ?consumer a resto:Consumer ;
+              resto:userID ?userID .
+    
+    ?ratingEvent a resto:RatingEvent ;
+                 resto:ratedBy ?consumer ;
+                 resto:ratesPlace ?restaurant ;
+                 resto:hasOverallRating ?rating .
+    
+    ?restaurant resto:hasCuisine ?cuisine .
+    ?cuisine rdfs:label "Mexican"@en .
+}
+GROUP BY ?userID
+HAVING (COUNT(?ratingEvent) >= 3)
+ORDER BY DESC(?avgRating)
+LIMIT 10
+
+# ============================================================
+# CQ7: Which cities have the highest concentration of highly rated restaurants?
+# ============================================================
+
+SELECT ?cityName (COUNT(DISTINCT ?restaurant) AS ?numHighRated) 
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:locatedInCity ?city .
+    ?city rdfs:label ?cityName .
+    
+    ?rating a resto:RatingEvent ;
+            resto:ratesPlace ?restaurant ;
+            resto:hasOverallRating ?ratingValue .
+    
+    FILTER(?ratingValue = 2)
+}
+GROUP BY ?cityName
+ORDER BY DESC(?numHighRated)
+
+# ============================================================
+# CQ8: What is the average rating by price range?
+# ============================================================
+
+SELECT ?priceLevel (AVG(?rating) AS ?avgRating) (COUNT(?ratingEvent) AS ?totalRatings)
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasPriceRange ?price .
+    ?price rdfs:label ?priceLevel .
+    
+    ?ratingEvent a resto:RatingEvent ;
+                 resto:ratesPlace ?restaurant ;
+                 resto:hasOverallRating ?rating .
+}
+GROUP BY ?priceLevel
+ORDER BY ?priceLevel
+
+# ============================================================
+# CQ9: Which restaurants serve multiple cuisine types?
+# ============================================================
+
+SELECT ?restaurant ?name (COUNT(DISTINCT ?cuisine) AS ?numCuisines) 
+       (GROUP_CONCAT(DISTINCT ?cuisineName; separator=", ") AS ?cuisines)
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasName ?name ;
+                resto:hasCuisine ?cuisine .
+    ?cuisine rdfs:label ?cuisineName .
+}
+GROUP BY ?restaurant ?name
+HAVING (COUNT(DISTINCT ?cuisine) > 1)
+ORDER BY DESC(?numCuisines)
+LIMIT 15
+
+# ============================================================
+# CQ10: Which consumers prefer the same payment method and cuisine?
+# Find users who prefer Mexican cuisine and use cash
+# ============================================================
+
+SELECT ?userID ?cuisineName
+WHERE {
+    ?consumer a resto:Consumer ;
+              resto:userID ?userID ;
+              resto:prefersCuisine ?cuisine ;
+              resto:usesPaymentMethod resto:Cash .
+    
+    ?cuisine rdfs:label ?cuisineName .
+    FILTER(?cuisineName = "Mexican"@en)
+}
+ORDER BY ?userID
+
+# ============================================================
+# CQ11: Which restaurants have the best food-to-service ratio?
+# (High food rating with good service)
+# ============================================================
+
+SELECT ?restaurant ?name 
+       (AVG(?foodRating) AS ?avgFood) 
+       (AVG(?serviceRating) AS ?avgService)
+       (AVG(?foodRating) + AVG(?serviceRating) AS ?combined)
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasName ?name .
+    
+    ?rating a resto:RatingEvent ;
+            resto:ratesPlace ?restaurant ;
+            resto:hasFoodRating ?foodRating ;
+            resto:hasServiceRating ?serviceRating .
+}
+GROUP BY ?restaurant ?name
+HAVING (COUNT(?rating) >= 3 AND AVG(?foodRating) >= 1.5 AND AVG(?serviceRating) >= 1.5)
+ORDER BY DESC(?combined)
+LIMIT 10
+
+# ============================================================
+# CQ12: What are the most common cuisine types across all restaurants?
+# ============================================================
+
+SELECT ?cuisineName (COUNT(DISTINCT ?restaurant) AS ?numRestaurants)
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasCuisine ?cuisine .
+    ?cuisine rdfs:label ?cuisineName .
+}
+GROUP BY ?cuisineName
+ORDER BY DESC(?numRestaurants)
+LIMIT 20
+
+# ============================================================
+# CQ13: Which restaurants accept credit cards but have no parking?
+# ============================================================
+
+SELECT ?restaurant ?name
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasName ?name ;
+                resto:acceptsPayment ?payment .
+    
+    FILTER(?payment IN (resto:VISA, resto:MasterCardEurocard, resto:AmericanExpress))
+    
+    FILTER NOT EXISTS {
+        ?restaurant resto:hasParking ?parking .
+    }
+}
+ORDER BY ?name
+
+# ============================================================
+# CQ14: What is the distribution of consumers by budget level?
+# ============================================================
+
+SELECT ?budgetLevel (COUNT(?consumer) AS ?numConsumers)
+WHERE {
+    ?consumer a resto:Consumer ;
+              resto:hasBudgetLevel ?budget .
+    ?budget rdfs:label ?budgetLevel .
+}
+GROUP BY ?budgetLevel
+ORDER BY ?budgetLevel
+
+# ============================================================
+# CQ15: Which restaurants in San Luis Potosi have the best ratings?
+# ============================================================
+
+SELECT ?restaurant ?name (AVG(?rating) AS ?avgRating)
+WHERE {
+    ?restaurant a resto:RestaurantPlace ;
+                resto:hasName ?name ;
+                resto:locatedInCity ?city .
+    ?city rdfs:label ?cityName .
+    
+    FILTER(CONTAINS(LCASE(?cityName), "san luis potosi"))
+    
+    ?ratingEvent a resto:RatingEvent ;
+                 resto:ratesPlace ?restaurant ;
+                 resto:hasOverallRating ?rating .
+}
+GROUP BY ?restaurant ?name
+HAVING (COUNT(?ratingEvent) >= 2)
+ORDER BY DESC(?avgRating)
+LIMIT 10
